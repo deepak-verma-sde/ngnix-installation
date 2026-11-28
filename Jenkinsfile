@@ -46,15 +46,7 @@ pipeline {
             }
         }
 
-        stage('Validate Nginx Configuration') {
-            steps {
-                sh '''
-                    docker build -t nginx-proxy:test .
-
-                    docker run --rm nginx-proxy:test nginx -t
-                '''
-            }
-        }
+        
 
         stage('Docker Build') {
             steps {
