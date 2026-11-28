@@ -31,9 +31,27 @@ pipeline {
         stage('Validate Nginx Configuration') {
             steps {
                 sh '''
+                    echo "Checking nginx.conf..."
+
+                    if [ ! -f nginx.conf ]; then
+                        echo "ERROR: nginx.conf file not found!"
+                        ls -la
+                        exit 1
+                    fi
+
                     docker run --rm \
-                        -v "$PWD/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
+                        --mount type=bind,source="$PWD/nginx.conf",target=/etc/nginx/conf.d/default.conf,readonly \
                         nginx:alpine nginx -t
+                '''
+            }
+        }
+
+        stage('Validate Nginx Configuration') {
+            steps {
+                sh '''
+                    docker build -t nginx-proxy:test .
+
+                    docker run --rm nginx-proxy:test nginx -t
                 '''
             }
         }
