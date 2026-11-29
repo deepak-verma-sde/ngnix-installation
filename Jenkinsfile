@@ -24,29 +24,22 @@ pipeline {
                 sh '''
                     echo "Nginx configuration files:"
                     ls -la
+
+                    test -f Dockerfile
+                    test -f nginx.conf
                 '''
             }
         }
 
-        stage('Validate Nginx Configuration') {
+        stage('Docker Network') {
             steps {
                 sh '''
-                    echo "Checking nginx.conf..."
-
-                    if [ ! -f nginx.conf ]; then
-                        echo "ERROR: nginx.conf file not found!"
-                        ls -la
-                        exit 1
-                    fi
-
-                    docker run --rm \
-                        --mount type=bind,source="$PWD/nginx.conf",target=/etc/nginx/conf.d/default.conf,readonly \
-                        nginx:alpine nginx -t
+                    docker network inspect "$DOCKER_NETWORK" \
+                        >/dev/null 2>&1 || \
+                    docker network create "$DOCKER_NETWORK"
                 '''
             }
         }
-
-        
 
         stage('Docker Build') {
             steps {
@@ -56,15 +49,21 @@ pipeline {
             }
         }
 
+        stage('Validate Nginx Configuration') {
+            steps {
+                sh '''
+                    echo "Validating Nginx configuration..."
+
+                    docker run --rm \
+                        --network "$DOCKER_NETWORK" \
+                        "$DOCKER_IMAGE" nginx -t
+                '''
+            }
+        }
+
         stage('Deploy Nginx') {
             steps {
                 sh '''
-                    echo "Checking Docker network..."
-
-                    docker network inspect "$DOCKER_NETWORK" \
-                        >/dev/null 2>&1 || \
-                    docker network create "$DOCKER_NETWORK"
-
                     echo "Removing old Nginx container..."
 
                     docker rm -f "$CONTAINER_NAME" || true
@@ -84,12 +83,12 @@ pipeline {
         stage('Verify Nginx') {
             steps {
                 sh '''
-                    sleep 3
+                    sleep 5
 
                     STATUS=$(docker inspect \
                         -f '{{.State.Status}}' "$CONTAINER_NAME")
 
-                    echo "Nginx container status: $STATUS"
+                    echo "Nginx status: $STATUS"
 
                     if [ "$STATUS" != "running" ]; then
                         docker logs "$CONTAINER_NAME"
@@ -98,10 +97,14 @@ pipeline {
 
                     docker exec "$CONTAINER_NAME" nginx -t
 
+                    echo "Nginx container:"
                     docker ps --filter "name=$CONTAINER_NAME"
 
                     echo "Nginx logs:"
                     docker logs --tail 30 "$CONTAINER_NAME"
+
+                    echo "Testing HTTP connection:"
+                    curl -I http://localhost
                 '''
             }
         }
@@ -110,7 +113,7 @@ pipeline {
     post {
         success {
             echo 'Nginx deployed successfully!'
-            echo 'Access URL: http://192.168.31.84'
+            echo 'Access URL: http://192.168.31.184'
         }
 
         failure {
