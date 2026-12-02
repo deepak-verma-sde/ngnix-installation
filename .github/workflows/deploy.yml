@@ -6,7 +6,7 @@ on:
       - main
 
 env:
-  IMAGE_NAME: nginx-proxy:1.0
+  IMAGE_NAME: nginx-proxy
   CONTAINER_NAME: nginx-proxy
   DOCKER_NETWORK: db-network
   HOST_PORT: 80
