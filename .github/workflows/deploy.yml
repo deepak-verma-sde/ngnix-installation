@@ -46,7 +46,7 @@ jobs:
 
               echo "Validating Nginx configuration..."
               
-              docker run --rm --network ${{ env.DOCKER_NETWORK}} ${{ env.IMAGE_NAME}} nginx -t
+              docker run --rm --network ${{ env.DOCKER_NETWORK}} ${{ env.IMAGE_NAME}}:1.0 nginx -t
 
               echo "Stoping old Nginx container..."
 
