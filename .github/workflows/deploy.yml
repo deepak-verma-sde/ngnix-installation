@@ -60,7 +60,7 @@ jobs:
               
               docker run -d --name ${{ env.CONTAINER_NAME }} \
               --restart unless-stopped \
-              -network ${{ env.DOCKER_NETWORK }} \
+              --network ${{ env.DOCKER_NETWORK }} \
               -p ${{ env.HOST_PORT }}:${{ env.HOST_PORT }} ${{ env.IMAGE_NAME }}:1.0  
 
 
