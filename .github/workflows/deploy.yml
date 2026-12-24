@@ -58,7 +58,7 @@ jobs:
 
               echo "Starting Nginx..."
               
-              docker run -d --name ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} \
+              docker run -d --name ${{ env.CONTAINER_NAME }} \
               --restart unless-stopped \
               --network ${{ env.DOCKER_NETWORK }} \
               -p ${{ env.HOST_PORT }}:${{ env.HOST_PORT }} \
